@@ -17,6 +17,8 @@
  *  Namespace: Heatvent
  *
  *  ---------------------------------------------------------------------------------------------------
+ *  1.0.7 (2026-12-02) - Flash capability: flash(rate) toggles the light (default 1 s, min 750 ms)
+ *                       until on/off/setLevel/refresh or the Flash timeout (default 10 min; then left on).
  *  1.0.6 (2026-11-21) - importUrl in the driver definition so Hubitat's Import button can
  *                       refresh it.
  *  1.0.5 (2026-11-21) - Handle Basic Report v1/v2 at debug level (was logged as an unhandled warning)
@@ -66,7 +68,7 @@
 
 import groovy.transform.Field
 
-@Field static final String DRIVER_VERSION = "1.0.6"
+@Field static final String DRIVER_VERSION = "1.0.7"
 
 // Preference hover tips (Hubitat has no native tooltip on inputs — CSS + title HTML).
 @Field static final String PREF_TIP_CSS = "<style>.tTip{display:inline-block;border-bottom:1px dotted currentColor;cursor:help}.tTip .tTipText{display:none;position:absolute;z-index:20;max-width:22rem;margin-top:.35rem;padding:.5rem .65rem;border-radius:6px;background:#222;color:#fff;font-weight:400;font-size:12px;line-height:1.35;white-space:normal}.tTip:hover .tTipText{display:block}</style>"
@@ -151,6 +153,7 @@ metadata {
 		capability "Switch"
 		capability "Switch Level"
 		capability "Light"
+		capability "Flash"
 
 		command "setDefaultDimmerLevel", [[name:"Default ON %",type:"NUMBER", description:"Default Dimmer Level Used when Turning ON. (0=Last Dimmer Value)", range: "0..99"]]
 		command "setIndicatorBehavior", [[name:"LED Indicator Behavior", type: "ENUM", description: "", constraints: ["LED ON When Switch OFF", "LED ON When Switch ON", "LED Always OFF", "LED Always ON", "0", "1", "2", "3"] ] ]
@@ -201,6 +204,7 @@ metadata {
         input name: "requestedGroup3", type: "text", title: TIP_ASSOC3, required: false
         input name: "logEnable", type: "bool", title: "Enable debug logging", defaultValue: false
 	    input name: "logDesc", type: "bool", title: "Enable descriptionText logging", defaultValue: true
+        input name: "flashTimeout", type: "number", title: "Flash timeout (minutes, 0 = until stopped)", description: "Flashing stops by itself after this long and leaves the light on. Limits Z-Wave traffic if an alert is never cleared.", range: "0..60", defaultValue: 10, required: false
     }
 }
 
@@ -602,12 +606,14 @@ def zwaveEvent(hubitat.zwave.Command cmd) {
 // Driver Commands / Functions
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 def on() {
+    stopFlash()
     if (logEnable) log.debug "Turn device ON"
     // FIX 2026-11-12 F8: secure encapsulation for S2 devices
     secure(zwave.basicV1.basicSet(value: 0xFF).format())
 }
 
 def off() {
+    stopFlash()
     if (logEnable) log.debug "Turn device OFF"
     // FIX 2026-11-12 F8: secure encapsulation for S2 devices
     secure(zwave.basicV1.basicSet(value: 0x00).format())
@@ -619,6 +625,7 @@ def setLevel(value) {
 }
 
 def setLevel(value, duration) {
+    stopFlash()
 	if (logEnable) log.debug "setLevel($value, $duration)"
 	def result = []
 	state.bin = -1
@@ -666,7 +673,56 @@ def setDefaultDimmerLevel(value) {
         ], 250)
 }
 
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Flash (1.0.7). Used by HSM / Rule Machine "flash lights". Any on(), off(), setLevel(), refresh() stops it.
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+@Field static final Integer FLASH_DEFAULT_MS = 1000
+@Field static final Integer FLASH_MIN_MS = 750
+
+def flash(rate = null) {
+    Integer r = rate ? (rate as Integer) : FLASH_DEFAULT_MS
+    r = Math.max(r, FLASH_MIN_MS)
+    Integer limitMin = (settings.flashTimeout != null) ? (settings.flashTimeout as Integer) : 10
+    state.flashRate = r
+    state.flashUntil = limitMin > 0 ? (now() + limitMin * 60000L) : 0L
+    if (!state.flashing) {
+        state.flashing = true
+        state.flashOn = (device.currentValue("switch") != "on")
+        if (logDesc) log.info "${device.displayName} flashing every ${r} ms"
+        flashStep()
+    }
+}
+
+void flashStep() {
+    if (!state.flashing) return
+    if (state.flashUntil && now() >= (state.flashUntil as Long)) {
+        stopFlash()
+        if (logDesc) log.info "${device.displayName} flash timed out, leaving the light on"
+        sendFlashCmd(true)
+        return
+    }
+    boolean turnOn = state.flashOn ? true : false
+    state.flashOn = !turnOn
+    sendFlashCmd(turnOn)
+    runInMillis(state.flashRate as Integer, "flashStep")
+}
+
+private void stopFlash() {
+    if (state.flashing) {
+        state.flashing = false
+        unschedule("flashStep")
+        if (logEnable) log.debug "${device.displayName} flash stopped"
+    }
+}
+
+private void sendFlashCmd(boolean turnOn) {
+    state.bin = -1
+    sendHubCommand(new hubitat.device.HubAction(secure(zwave.basicV1.basicSet(value: turnOn ? 0xFF : 0x00).format()), hubitat.device.Protocol.ZWAVE))
+}
+
 def refresh() {
+    stopFlash()
 	log.info "refresh() is called"
 	Map profile = resolveProfile()
 	def cmds = []
