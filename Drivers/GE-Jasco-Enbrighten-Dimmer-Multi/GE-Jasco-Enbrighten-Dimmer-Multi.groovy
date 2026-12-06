@@ -17,6 +17,7 @@
  *  Namespace: Heatvent
  *
  *  ---------------------------------------------------------------------------------------------------
+ *  1.0.8 (2026-12-06) - Full brightness (device level 99) is reported as level 100%.
  *  1.0.7 (2026-12-02) - Flash capability: flash(rate) toggles the light (default 1 s, min 750 ms)
  *                       until on/off/setLevel/refresh or the Flash timeout (default 10 min; then left on).
  *  1.0.6 (2026-11-21) - importUrl in the driver definition so Hubitat's Import button can
@@ -68,7 +69,7 @@
 
 import groovy.transform.Field
 
-@Field static final String DRIVER_VERSION = "1.0.7"
+@Field static final String DRIVER_VERSION = "1.0.8"
 
 // Preference hover tips (Hubitat has no native tooltip on inputs — CSS + title HTML).
 @Field static final String PREF_TIP_CSS = "<style>.tTip{display:inline-block;border-bottom:1px dotted currentColor;cursor:help}.tTip .tTipText{display:none;position:absolute;z-index:20;max-width:22rem;margin-top:.35rem;padding:.5rem .65rem;border-radius:6px;background:#222;color:#fff;font-weight:400;font-size:12px;line-height:1.35;white-space:normal}.tTip:hover .tTipText{display:block}</style>"
@@ -476,14 +477,17 @@ private void handleSwitchMultilevelReport(cmd) {                                
 			sendEvent(name: "switch", value: "on", descriptionText: "$device.displayName was turned on [$newType]", type: "$newType")
 		}
 
-		// Send level event
-		sendEvent(name: "level", value: cmd.value, unit: "%", descriptionText: "$device.displayName is " + cmd.value + "%", type: "$newType")
+		// Z-Wave levels run 0-99 (99 = full); report full as 100% so apps and dashboards show 100
+		Integer pct = (cmd.value >= 99) ? 100 : (cmd.value as Integer)
 
-		// Update state.level
+		// Send level event
+		sendEvent(name: "level", value: pct, unit: "%", descriptionText: "$device.displayName is " + pct + "%", type: "$newType")
+
+		// Update state.level (raw device value, 1-99)
 		state.level = cmd.value
 
 		// info logging
-		if (logDesc) log.info "$device.displayName is " + cmd.value + "%"
+		if (logDesc) log.info "$device.displayName is " + pct + "%"
 
 	} else {
 		sendEvent(name: "switch", value: "off", descriptionText: "$device.displayName was turned off [$newType]", type: "$newType")
