@@ -35,6 +35,17 @@
       ],
       "location": "https://raw.githubusercontent.com/heatvent/hubitat-drivers/main/packageManifest/relay-garage-door.json",
       "description": "One garage door opener device from a Zooz ZEN16 relay and a tilt, wireless or wired door sensor: opening/closing states, optional fully-open sensor, warning buzzer or chime, battery, failure alerts, and a clean Home Assistant cover through Maker API."
+    },
+    {
+      "id": "97ec3542-9fad-437e-9375-2741d949f261",
+      "name": "Minoston Mini Plug Dimmer (100%)",
+      "category": "Control",
+      "tags": [
+        "Lights & Switches",
+        "ZWave"
+      ],
+      "location": "https://raw.githubusercontent.com/heatvent/hubitat-drivers/main/packageManifest/minoston-mini-plug-dimmer.json",
+      "description": "Minoston MP21ZD/MP21D mini plug-in dimmer driver that reports full brightness as 100% (not 99%), with the built-in driver's preference names so settings carry over."
     }
   ]
 }

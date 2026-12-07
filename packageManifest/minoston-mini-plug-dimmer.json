@@ -1,0 +1,24 @@
+{
+  "packageName": "Minoston Mini Plug Dimmer (100%)",
+  "author": "Heatvent",
+  "version": "1.0.0",
+  "minimumHEVersion": "2.2.3",
+  "dateReleased": "2026-12-06",
+  "releaseNotes": "v1.0.0 - Driver for the Minoston MP21ZD / MP21D mini plug-in dimmer (0312 FF00 FF0D): full brightness (device level 99) is reported as 100%; on/off/setLevel with duration, start/stopLevelChange, Supervision, S2; same preference names as the built-in driver (configParam11/12/13) so settings carry over when switching drivers.",
+  "documentationLink": "https://github.com/heatvent/hubitat-drivers",
+  "communityLink": "",
+  "category": "Control",
+  "tags": [
+    "Lights & Switches",
+    "ZWave"
+  ],
+  "drivers": [
+    {
+      "id": "66bfd9d1-540e-429a-b5d4-154ab5da7c70",
+      "name": "Minoston Mini Plug Dimmer (100%)",
+      "namespace": "Heatvent",
+      "location": "https://raw.githubusercontent.com/heatvent/hubitat-drivers/main/Drivers/Minoston-Mini-Plug-Dimmer/Minoston-Mini-Plug-Dimmer.groovy",
+      "required": true
+    }
+  ]
+}

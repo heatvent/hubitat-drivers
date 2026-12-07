@@ -163,6 +163,22 @@ Ready-made door warning sounds (a back-up-alarm beep and others) are in [`Sounds
 
 ---
 
+## Minoston Mini Plug Dimmer (100%)
+
+Import: `https://raw.githubusercontent.com/heatvent/hubitat-drivers/main/Drivers/Minoston-Mini-Plug-Dimmer/Minoston-Mini-Plug-Dimmer.groovy`
+
+HPM package name: **Minoston Mini Plug Dimmer (100%)** (same custom repository URL as above).
+
+For the Minoston MP21ZD / MP21D mini plug-in dimmer (fingerprint `0312 FF00 FF0D`). Z-Wave dimmers top out at level 99, so the built-in driver shows full brightness as 99% (and Home Assistant shows 99%). This driver reports device level 99 as **100%**; `setLevel` still sends at most 99 to the device.
+
+- On/off, `setLevel` with duration, `startLevelChange` / `stopLevelChange`, refresh; Supervision and S2 handled.
+- Preferences use the built-in driver's names (`configParam11` Minimum Dim, `configParam12` Maximum Dim, `configParam13` Temperature Report Interval), so saved settings carry over when you switch a device to this driver.
+- The plug's internal temperature report is not exposed.
+
+To go back, change the device's Type to the built-in Minoston driver.
+
+---
+
 ## Relay Garage Door
 
 An app and driver that combine a relay and a door sensor into **one garage door opener device**. Built for a **Zooz ZEN16 MultiRelay** wired to the opener's button terminals. Install one app instance per door.
