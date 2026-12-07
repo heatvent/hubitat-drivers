@@ -17,6 +17,7 @@
  *  Namespace: Heatvent
  *
  *  ---------------------------------------------------------------------------------------------------
+ *  1.0.8 (2026-12-06) - No switch changes; version kept in step with the Dimmer (package 1.0.8).
  *  1.0.7 (2026-12-02) - Flash capability: flash(rate) toggles the light (default 1 s, min 750 ms)
  *                       until on/off/refresh or the Flash timeout (default 10 min; then left on).
  *  1.0.6 (2026-11-21) - importUrl in the driver definition so Hubitat's Import button can
@@ -63,7 +64,7 @@
 
 import groovy.transform.Field
 
-@Field static final String DRIVER_VERSION = "1.0.7"
+@Field static final String DRIVER_VERSION = "1.0.8"
 
 // Preference hover tips (Hubitat has no native tooltip on inputs — CSS + title HTML).
 @Field static final String PREF_TIP_CSS = "<style>.tTip{display:inline-block;border-bottom:1px dotted currentColor;cursor:help}.tTip .tTipText{display:none;position:absolute;z-index:20;max-width:22rem;margin-top:.35rem;padding:.5rem .65rem;border-radius:6px;background:#222;color:#fff;font-weight:400;font-size:12px;line-height:1.35;white-space:normal}.tTip:hover .tTipText{display:block}</style>"
